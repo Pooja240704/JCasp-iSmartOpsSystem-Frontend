@@ -1,0 +1,29 @@
+/**
+ * Application Constants
+ */
+
+import { UserRole } from '@/types/rbac';
+
+/**
+ * Route access configuration
+ */
+export const ROUTE_ACCESS: Record<string, UserRole[]> = {
+  '/admin': ['admin'],
+  '/user': ['user', 'admin'], // Admin can also access user routes
+  '/login': [],
+  '/register': [],
+};
+
+/**
+ * Dashboard routes for each role
+ */
+export const DASHBOARD_ROUTES: Record<UserRole, string> = {
+  admin: '/admin',
+  user: '/user', // Reserved for future use
+};
+
+/**
+ * Public routes that don't require authentication
+ */
+export const PUBLIC_ROUTES = ['/login', '/register', '/'];
+
