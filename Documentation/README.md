@@ -2,6 +2,24 @@
 
 Welcome to the Jcasp Security Frontend documentation. This documentation is organized by modules to help you understand and work with different parts of the application.
 
+## 🎯 Start Here - Developer Rule Book
+
+**New developers should read this first!**
+
+👉 **[Developer Rule Book](./DEVELOPER_RULE_BOOK.md)** - Comprehensive guide covering:
+- Project structure and organization
+- Naming conventions (files, components, functions, variables)
+- How to create pages (step-by-step with templates)
+- Component guidelines and best practices
+- Code style and patterns
+- Authentication & authorization usage
+- Styling guidelines
+- TypeScript guidelines
+- Development workflow
+- Quick reference guide
+
+This rule book is essential for maintaining code consistency and understanding project standards.
+
 ## 📚 Documentation Structure
 
 This documentation is organized into modules, each covering a specific aspect of the application:
