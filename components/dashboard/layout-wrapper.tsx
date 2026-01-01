@@ -18,9 +18,9 @@ export function LayoutWrapper({ children }: LayoutWrapperProps) {
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset className="bg-gray-50">
+      <SidebarInset className="bg-gray-50 overflow-x-hidden max-w-full">
         <Navbar />
-        <main className="flex-1 p-6 bg-gray-50">{children}</main>
+        <main className="flex-1 p-6 bg-gray-50 w-full max-w-full overflow-x-hidden">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );

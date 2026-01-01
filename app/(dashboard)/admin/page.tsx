@@ -18,6 +18,13 @@ export default function AdminDashboard() {
       color: 'bg-blue-500',
     },
     {
+      title: 'Employees',
+      description: 'Manage system employees',
+      href: '/admin/employees',
+      icon: Users,
+      color: 'bg-green-500',
+    },
+    {
       title: 'Roles',
       description: 'Manage user roles',
       href: '/admin/roles',
