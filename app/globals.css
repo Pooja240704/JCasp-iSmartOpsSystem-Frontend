@@ -92,6 +92,13 @@
     font-family: 'Inter', sans-serif;
     overflow-x: hidden;
     max-width: 100vw;
+    scrollbar-gutter: stable;
+  }
+  
+  /* Prevent Radix UI from adding margin when scroll is locked */
+  body[data-scroll-locked] {
+    margin-right: 0 !important;
+    padding-right: 0 !important;
   }
 }
 

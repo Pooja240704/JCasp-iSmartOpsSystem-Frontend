@@ -5,6 +5,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { RoleGuard } from '@/components/dashboard/role-guard';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,6 +20,7 @@ import { DataTable } from "./data-table"
 import employeesStub from "./empoloyeeStub.json"
 
 export default function AdminEmployeesPage() {
+  const router = useRouter();
   const [statusFilter, setStatusFilter] = useState('All');
   const [departmentFilter, setDepartmentFilter] = useState('All Departments');
   const [roleFilter, setRoleFilter] = useState('All Roles');
@@ -107,6 +109,7 @@ export default function AdminEmployeesPage() {
           <div>
             <Button 
               className="bg-[#2563EB] text-base text-white hover:bg-[#2563EB]/90 rounded-[8px] py-[7px] px-[15px]"
+              onClick={() => router.push('/admin/employees/addemployee')}
             >
               <Plus className="w-4 h-4" />
               Add Employee
