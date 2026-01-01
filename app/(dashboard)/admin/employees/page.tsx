@@ -5,6 +5,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { RoleGuard } from '@/components/dashboard/role-guard';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,31 +20,26 @@ import { DataTable } from "./data-table"
 import employeesStub from "./empoloyeeStub.json"
 
 export default function AdminEmployeesPage() {
+  const router = useRouter();
   const [statusFilter, setStatusFilter] = useState('All');
   const [departmentFilter, setDepartmentFilter] = useState('All Departments');
   const [roleFilter, setRoleFilter] = useState('All Roles');
   
-  // Pagination states
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 15;
-  const totalEntries = 150; // TODO: get from actual data
+  const totalEntries = 150; 
   const totalPages = Math.ceil(totalEntries / itemsPerPage);
 
-  // Mock data -- in actual scenario, you'd slice/filter real data for pagination
   const data = employeesStub as Employee[];
 
-  // Calculate pagination text
   const startEntry = (currentPage - 1) * itemsPerPage + 1;
   const endEntry = Math.min(currentPage * itemsPerPage, totalEntries);
 
   return (
     <RoleGuard allowedRoles={['admin']}>
       <div className="w-full min-w-0">
-        {/* Top row with all filters on the left and Add Employee button on the right */}
         <div className="flex items-center justify-between mb-6">
-          {/* All Filters (left) */}
           <div className="flex items-center gap-4">
-            {/* Status Filter */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" className=" justify-between">
@@ -64,7 +60,6 @@ export default function AdminEmployeesPage() {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            {/* Department Filter */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" className=" justify-between">
@@ -88,7 +83,6 @@ export default function AdminEmployeesPage() {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            {/* Role Filter */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" className=" justify-between">
@@ -112,10 +106,10 @@ export default function AdminEmployeesPage() {
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
-          {/* Action Button (right) */}
           <div>
             <Button 
               className="bg-[#2563EB] text-base text-white hover:bg-[#2563EB]/90 rounded-[8px] py-[7px] px-[15px]"
+              onClick={() => router.push('/admin/employees/addemployee')}
             >
               <Plus className="w-4 h-4" />
               Add Employee
@@ -123,18 +117,17 @@ export default function AdminEmployeesPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-md shadow-md overflow-auto h-[calc(100vh-250px)]">
-            <DataTable columns={columns} data={data} />
+        <div className=" rounded-md shadow-md overflow-auto h-[calc(100vh-250px)] custom-scrollbar">
+            <div className="bg-white rounded-md min-w-max">
+              <DataTable columns={columns} data={data} />
+            </div>
         </div>
 
-        {/* Entry summary and pagination controls */}
         <div className="flex flex-col md:flex-row items-center justify-between mt-4 px-2 py-2 gap-2">
-          {/* Left side: showing entries info */}
           <div className="text-sm text-gray-600">
             {`Showing data ${startEntry} to ${endEntry} of ${totalEntries} entries`}
           </div>
 
-          {/* Right side: pagination */}
           <div className="flex items-center gap-2">
             <Button
               variant="outline"

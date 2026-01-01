@@ -38,7 +38,7 @@ export const columns: ColumnDef<Employee>[] = [
           <img
             src={imageUrl}
             alt="Employee photo"
-            className="w-12 h-12 rounded-full object-cover border-2 border-gray-200 dark:border-gray-600 shadow-sm"
+            className="w-10 h-10 rounded-full object-cover "
             onError={(e) => {
               // Fallback to a default avatar if image fails to load
               const target = e.target as HTMLImageElement

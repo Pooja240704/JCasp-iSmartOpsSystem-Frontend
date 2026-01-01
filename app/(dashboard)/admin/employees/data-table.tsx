@@ -7,20 +7,20 @@ import {
   useReactTable,
 } from "@tanstack/react-table"
 
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+// Using native HTML table elements for better sticky header control
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
 }
 
+/**
+ * DataTable
+ * - Fixed TableHeader using sticky positioning
+ * - divide-x and divide-y for both horizontal and vertical lines
+ * - Table scrollable if overflow in parent
+ * - Compatible with ShadCN/Tailwind
+ */
 export function DataTable<TData, TValue>({
   columns,
   data,
@@ -32,49 +32,66 @@ export function DataTable<TData, TValue>({
   })
 
   return (
-    <div className="rounded-md border">
-      <Table>
-        <TableHeader>
+    <div className="rounded-md border w-full h-full">
+      <table className="w-full caption-bottom text-sm border-collapse min-w-full">
+        <thead>
           {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map((header) => {
-                return (
-                  <TableHead key={header.id}>
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
-                  </TableHead>
-                )
-              })}
-            </TableRow>
+            <tr
+              key={headerGroup.id}
+              className="divide-x divide-gray-200 bg-gray-50 border-b "
+            >
+              {headerGroup.headers.map((header) => (
+                <th
+                  key={header.id}
+                  className="sticky top-0 z-30 bg-gray-50 divide-x divide-gray-200 text-foreground h-10 px-2 text-center align-middle font-medium whitespace-nowrap border-b"
+                  style={{
+                    position: "sticky",
+                    top: 0,
+                    backgroundColor: "#f9fafb",
+                    zIndex: 30,
+                  }}
+                >
+                  {header.isPlaceholder
+                    ? null
+                    : flexRender(
+                        header.column.columnDef.header,
+                        header.getContext()
+                      )}
+                </th>
+              ))}
+            </tr>
           ))}
-        </TableHeader>
-        <TableBody>
+        </thead>
+        <tbody className="divide-y divide-gray-200">
           {table.getRowModel().rows?.length ? (
             table.getRowModel().rows.map((row) => (
-              <TableRow
+              <tr
                 key={row.id}
                 data-state={row.getIsSelected() && "selected"}
+                className="divide-x divide-gray-200 hover:bg-muted/50 data-[state=selected]:bg-muted border-b transition-colors"
               >
                 {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>
+                  <td
+                    key={cell.id}
+                    className="px-4 py-2 align-middle text-center whitespace-nowrap"
+                  >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
+                  </td>
                 ))}
-              </TableRow>
+              </tr>
             ))
           ) : (
-            <TableRow>
-              <TableCell colSpan={columns.length} className="h-24 text-center">
+            <tr>
+              <td
+                colSpan={columns.length}
+                className="h-24 text-center align-middle"
+              >
                 No results.
-              </TableCell>
-            </TableRow>
+              </td>
+            </tr>
           )}
-        </TableBody>
-      </Table>
+        </tbody>
+      </table>
     </div>
   )
 }
