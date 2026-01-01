@@ -44,12 +44,18 @@ const adminNavItems: NavItem[] = [
     icon: LayoutDashboard,
     roles: ['admin'],
   },
-  {
-    title: 'Users',
-    href: '/admin/users',
-    icon: Users,
-    roles: ['admin'],
-  },
+    {
+      title: 'Users',
+      href: '/admin/users',
+      icon: Users,
+      roles: ['admin'],
+    },
+    {
+      title: 'Employees',
+      href: '/admin/employees',
+      icon: Users,
+      roles: ['admin'],
+    },
   {
     title: 'Roles',
     href: '/admin/roles',

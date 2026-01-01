@@ -1,0 +1,4 @@
+ssh ismartops-dev-ssh-ssh@82.180.162.226
+
+
+ssh -i ~/.ssh/id_ed25519 ismartops-dev-ssh@82.180.162.226
