@@ -6,40 +6,74 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { PUBLIC_ROUTES, ROUTE_ACCESS, DASHBOARD_ROUTES } from './lib/constants';
 import { UserRole } from './types/rbac';
+import { validateToken } from './lib/auth-server';
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Allow public routes
-  if (PUBLIC_ROUTES.includes(pathname)) {
+  if (PUBLIC_ROUTES.includes(pathname) || pathname.startsWith('/api/')) {
     return NextResponse.next();
   }
 
-  // Get user role from cookie or header
-  // TODO: Replace with actual authentication check from backend
-  const userRole = request.cookies.get('user_role')?.value as UserRole | undefined;
+  // Get auth token from cookies
   const authToken = request.cookies.get('auth_token')?.value;
 
   // If no auth token and trying to access protected route, redirect to login
-  if (!authToken && !PUBLIC_ROUTES.includes(pathname)) {
+  if (!authToken) {
     const loginUrl = new URL('/login', request.url);
     loginUrl.searchParams.set('redirect', pathname);
     return NextResponse.redirect(loginUrl);
   }
 
-  // Check role-based access
-  if (userRole && authToken) {
-    // Check if user can access this route
-    const canAccess = checkRouteAccess(userRole, pathname);
-    
-    if (!canAccess) {
-      // Redirect to appropriate dashboard based on role
-      const dashboardRoute = DASHBOARD_ROUTES[userRole] || '/admin';
-      return NextResponse.redirect(new URL(dashboardRoute, request.url));
-    }
+  // Validate token with backend API
+  const tokenValidation = await validateToken(authToken);
+
+  if (!tokenValidation.isValid) {
+    // Token is invalid, clear cookies and redirect to login
+    const response = NextResponse.redirect(new URL('/login', request.url));
+    response.cookies.delete('auth_token');
+    response.cookies.delete('user_role');
+    return response;
   }
 
-  return NextResponse.next();
+  // Get user role from validated token
+  const userRole = tokenValidation.user?.role as UserRole;
+
+  // Store/update user role in cookie for future requests
+  if (userRole) {
+    const response = NextResponse.next();
+    response.cookies.set('user_role', userRole, {
+      httpOnly: false, // Allow client-side access
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24 * 7, // 7 days
+    });
+    // Continue with role-based access check
+    return checkRoleAccess(request, userRole, response);
+  }
+
+  // If no role found, redirect to login
+  const loginUrl = new URL('/login', request.url);
+  return NextResponse.redirect(loginUrl);
+}
+
+/**
+ * Check role-based access for the route
+ */
+function checkRoleAccess(request: NextRequest, userRole: UserRole, response: NextResponse): NextResponse {
+  const { pathname } = request.nextUrl;
+
+  // Check if user can access this route
+  const canAccess = checkRouteAccess(userRole, pathname);
+
+  if (!canAccess) {
+    // Redirect to appropriate dashboard based on role
+    const dashboardRoute = DASHBOARD_ROUTES[userRole] || '/admin';
+    return NextResponse.redirect(new URL(dashboardRoute, request.url));
+  }
+
+  return response;
 }
 
 /**

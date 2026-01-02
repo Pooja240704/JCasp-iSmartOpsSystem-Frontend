@@ -188,7 +188,6 @@ export default function AddEmployeePage() {
     };
     
     // TODO: Implement API call to add employee
-    console.log('Form submitted:', submitData);
     // Navigate back to employees list after successful submission
     router.push('/admin/employees');
   };

@@ -5,7 +5,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { User } from '@/types/user';
 import { AuthState } from '@/types/auth';
 import { getCurrentUser, logout as logoutUser } from '@/lib/auth';
 
@@ -15,10 +14,6 @@ export function useAuth() {
     isAuthenticated: false,
     isLoading: true,
   });
-
-  useEffect(() => {
-    checkAuth();
-  }, []);
 
   const checkAuth = async () => {
     try {
@@ -37,6 +32,10 @@ export function useAuth() {
       });
     }
   };
+
+  useEffect(() => {
+    checkAuth();
+  }, []);
 
   const logout = async () => {
     try {

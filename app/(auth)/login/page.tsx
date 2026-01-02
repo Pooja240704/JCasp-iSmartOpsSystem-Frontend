@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getDashboardRoute } from '@/lib/rbac';
 import { useState } from 'react';
+import { authService } from '@/lib/services';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -41,18 +42,21 @@ export default function LoginPage() {
     setError(null);
 
     try {
-      const response = await login(data);
-      storeAuthData(response);
-      
-      // Set cookies for middleware
-      document.cookie = `auth_token=${response.token}; path=/; max-age=86400`;
-      document.cookie = `user_role=${response.user.role}; path=/; max-age=86400`;
+      // Call real API login
+      const authResponse = await login(data);
 
-      // Redirect to dashboard based on role
-      const dashboardRoute = getDashboardRoute(response.user.role);
+      // Store authentication data
+      storeAuthData(authResponse);
+
+      // Set cookies for middleware
+      document.cookie = `auth_token=${authResponse.token}; path=/; max-age=86400`;
+      document.cookie = `user_role=${authResponse.user.role}; path=/; max-age=86400`;
+
+      const dashboardRoute = getDashboardRoute(authResponse.user.role);
       router.push(dashboardRoute);
     } catch (err: any) {
-      setError(err.message || 'Login failed. Please try again.');
+      console.error('Login failed:', err);
+      setError(err.message || 'Login failed. Please check your credentials and try again.');
     } finally {
       setIsLoading(false);
     }
@@ -196,6 +200,7 @@ export default function LoginPage() {
             src="/assets/Login.jpg"
             alt="Login illustration"
             fill
+            sizes="50vw"
             className="object-cover"
             priority
           />

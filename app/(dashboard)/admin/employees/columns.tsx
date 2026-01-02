@@ -125,7 +125,6 @@ export const columns: ColumnDef<Employee>[] = [
             size="sm"
             className="h-7 w-7 p-0 border-[1px] border-black-500 rounded-md hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/20"
             onClick={() => {
-              console.log("Edit employee:", employee.employeeId)
             }}
             title="Edit employee"
           >
@@ -138,7 +137,6 @@ export const columns: ColumnDef<Employee>[] = [
             className="h-7 w-7 p-0 border-[1px] border-black-500 rounded-md hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20"
             onClick={() => {
               // Handle delete action
-              console.log("Delete employee:", employee.employeeId)
               // You can add your delete logic here
             }}
             title="Delete employee"
