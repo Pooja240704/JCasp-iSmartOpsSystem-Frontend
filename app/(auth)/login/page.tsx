@@ -13,12 +13,12 @@ import { LoginCredentials } from '@/types/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getDashboardRoute } from '@/lib/rbac';
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { authService } from '@/lib/services';
 import { toast } from 'sonner';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = searchParams.get('redirect') || '/admin';
@@ -85,16 +85,14 @@ export default function LoginPage() {
       let errorType: 'auth' | 'network' | 'server' = 'server';
       let errorField: 'email' | 'password' | 'general' | undefined;
 
-      if (err instanceof Error) {
-        // Get error status if available (ApiError has status property)
-        const statusCode = (err as any).status || 0;
+      const statusCode = (err as any).status || 0;
 
         // Check for API error details
-        if (err.data && typeof err.data === 'object') {
+        if ((err as any).data && typeof (err as any).data === 'object') {
           // Handle FastAPI style errors with 'detail' field
-          if ('detail' in err.data) {
-            const detail = String(err.data.detail).toLowerCase();
-            errorMessage = String(err.data.detail);
+          if ('detail' in (err as any).data) {
+            const detail = String((err as any).data.detail).toLowerCase();
+            errorMessage = String((err as any).data.detail);
 
             // Check for common authentication error patterns
             if (detail.includes('incorrect') && detail.includes('password')) {
@@ -124,12 +122,12 @@ export default function LoginPage() {
             }
           }
           // Handle other API error formats
-          else if ('message' in err.data) {
-            errorMessage = String(err.data.message);
+          else if ('message' in (err as any).data) {
+            errorMessage = String((err as any).data.message);
           }
           // Handle error arrays
-          else if ('errors' in err.data && Array.isArray(err.data.errors)) {
-            errorMessage = err.data.errors.map((e: any) => String(e)).join(', ');
+          else if ('errors' in (err as any).data && Array.isArray((err as any).data.errors)) {
+            errorMessage = (err as any).data.errors.map((e: any) => String(e)).join(', ');
           }
         }
         // Handle HTTP status based errors
@@ -154,7 +152,6 @@ export default function LoginPage() {
         else if (err.message) {
           errorMessage = err.message;
         }
-      }
 
       // Ensure we always have a meaningful error message
       if (!errorMessage || errorMessage === 'An error occurred') {
@@ -362,5 +359,13 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <LoginForm />
+    </Suspense>
   );
 }

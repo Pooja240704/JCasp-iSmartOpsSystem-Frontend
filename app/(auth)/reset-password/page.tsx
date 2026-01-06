@@ -11,7 +11,7 @@ import { useForm } from 'react-hook-form';
 import { authService } from '@/lib/services';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { toast } from 'sonner';
 import { AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 
@@ -20,7 +20,7 @@ interface ResetPasswordFormData {
   confirmPassword: string;
 }
 
-export default function ResetPasswordPage() {
+function ResetPasswordForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
@@ -99,23 +99,22 @@ export default function ResetPasswordPage() {
       let errorType: 'auth' | 'network' | 'server' | 'validation' = 'server';
       let errorField: 'password' | 'confirmPassword' | 'general' | undefined;
 
-      if (err instanceof Error) {
-        const statusCode = (err as any).status || 0;
+      const statusCode = (err as any).status || 0;
 
-        // Debug logging in development
-        if (process.env.NODE_ENV === 'development') {
-          console.log('Error details:', {
-            message: err.message,
-            status: statusCode,
-            data: (err as any).data,
-            fullError: err
-          });
-        }
+      // Debug logging in development
+      if (process.env.NODE_ENV === 'development') {
+        console.log('Error details:', {
+          message: err.message,
+          status: statusCode,
+          data: (err as any).data,
+          fullError: err
+        });
+      }
 
-        if (err.data && typeof err.data === 'object') {
-          // Handle FastAPI style errors with 'detail' field
-          if ('detail' in err.data) {
-            const detail = String(err.data.detail);
+      if ((err as any).data && typeof (err as any).data === 'object') {
+        // Handle FastAPI style errors with 'detail' field
+        if ('detail' in (err as any).data) {
+          const detail = String((err as any).data.detail);
             const detailLower = detail.toLowerCase();
             errorMessage = detail;
 
@@ -150,13 +149,13 @@ export default function ResetPasswordPage() {
               errorField = 'confirmPassword';
             }
           }
-          // Handle other API error formats
-          else if ('message' in err.data) {
-            errorMessage = String(err.data.message);
-          }
-          // Handle error arrays
-          else if ('errors' in err.data && Array.isArray(err.data.errors)) {
-            errorMessage = err.data.errors.map((e: any) => String(e)).join(', ');
+        // Handle other API error formats
+        else if ('message' in (err as any).data) {
+          errorMessage = String((err as any).data.message);
+        }
+        // Handle error arrays
+        else if ('errors' in (err as any).data && Array.isArray((err as any).data.errors)) {
+          errorMessage = (err as any).data.errors.map((e: any) => String(e)).join(', ');
           }
         }
         // Check if the error message contains reset-related errors
@@ -193,7 +192,6 @@ export default function ResetPasswordPage() {
         else if (err.message) {
           errorMessage = err.message;
         }
-      }
 
       // Ensure we always have a meaningful error message
       if (!errorMessage || errorMessage === 'An error occurred') {
@@ -421,5 +419,13 @@ export default function ResetPasswordPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ResetPasswordPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <ResetPasswordForm />
+    </Suspense>
   );
 }

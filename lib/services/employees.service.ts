@@ -3,7 +3,7 @@
  */
 
 import { httpClient } from './http-client';
-import { API_ENDPOINTS, PaginatedResponse, PaginationParams } from './api-config';
+import { API_ENDPOINTS, ApiResponse, PaginatedResponse, PaginationParams } from './api-config';
 import { EmploymentStatus } from '../../types/employee';
 
 export interface ApiEmployee {
@@ -145,13 +145,15 @@ export class EmployeesService {
     if (response && typeof response === 'object') {
       // If it has success/data structure, unwrap it
       if ('success' in response && 'data' in response) {
-        if (!response.success || !response.data) {
-          throw new Error((response as any).message || 'Failed to fetch employee');
+        const apiResponse = response as ApiResponse<ApiEmployee>;
+        if (!apiResponse.success || !apiResponse.data) {
+          throw new Error(apiResponse.message || 'Failed to fetch employee');
         }
-        return response.data;
+        return apiResponse.data;
       }
       // If it's direct data (like this endpoint), return it directly
-      return response as ApiEmployee;
+      // TypeScript can't narrow this properly, so we cast through unknown first
+      return response as unknown as ApiEmployee;
     }
 
     throw new Error('Invalid response format');
@@ -218,7 +220,7 @@ export class EmployeesService {
         return response.data;
       }
       // If direct data (like this endpoint), return it directly
-      return response as Employee;
+      return response as unknown as Employee;
     }
 
     throw new Error('Invalid response format');

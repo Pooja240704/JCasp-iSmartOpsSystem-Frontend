@@ -87,52 +87,50 @@ export default function ForgotPasswordPage() {
       let errorType: 'auth' | 'network' | 'server' = 'server';
       let errorField: 'email' | 'general' | undefined;
 
-      if (err instanceof Error) {
-        const statusCode = (err as any).status || 0;
+      const statusCode = (err as any).status || 0;
 
-        if (err.data && typeof err.data === 'object') {
-          // Handle FastAPI style errors with 'detail' field
-          if ('detail' in err.data) {
-            const detail = String(err.data.detail);
-            const detailLower = detail.toLowerCase();
-            errorMessage = detail;
+      if ((err as any).data && typeof (err as any).data === 'object') {
+        // Handle FastAPI style errors with 'detail' field
+        if ('detail' in (err as any).data) {
+          const detail = String((err as any).data.detail);
+          const detailLower = detail.toLowerCase();
+          errorMessage = detail;
 
-            // Check for specific error patterns
-            if (detailLower.includes('email') && detailLower.includes('not found')) {
-              errorMessage = 'No account found with this email address. Please check your email and try again.';
-              errorType = 'auth';
-              errorField = 'email';
-            } else if (detailLower.includes('invalid') && detailLower.includes('email')) {
-              errorMessage = 'Please enter a valid email address.';
-              errorType = 'auth';
-              errorField = 'email';
-            }
-          }
-          // Handle other API error formats
-          else if ('message' in err.data) {
-            errorMessage = String(err.data.message);
+          // Check for specific error patterns
+          if (detailLower.includes('email') && detailLower.includes('not found')) {
+            errorMessage = 'No account found with this email address. Please check your email and try again.';
+            errorType = 'auth';
+            errorField = 'email';
+          } else if (detailLower.includes('invalid') && detailLower.includes('email')) {
+            errorMessage = 'Please enter a valid email address.';
+            errorType = 'auth';
+            errorField = 'email';
           }
         }
-        // Handle HTTP status based errors
-        else if (statusCode === 404) {
-          errorMessage = 'No account found with this email address. Please check your email and try again.';
-          errorType = 'auth';
-          errorField = 'email';
-        } else if (statusCode === 400) {
-          errorMessage = 'Invalid email address. Please check your email and try again.';
-          errorType = 'auth';
-          errorField = 'email';
-        } else if (statusCode >= 500) {
-          errorMessage = 'Server error. Please try again later or contact support.';
-          errorType = 'server';
-        } else if (statusCode === 0 || !navigator.onLine) {
-          errorMessage = 'Network connection error. Please check your internet connection and try again.';
-          errorType = 'network';
+        // Handle other API error formats
+        else if ('message' in (err as any).data) {
+          errorMessage = String((err as any).data.message);
         }
-        // Fallback to error message
-        else if (err.message) {
-          errorMessage = err.message;
-        }
+      }
+      // Handle HTTP status based errors
+      else if (statusCode === 404) {
+        errorMessage = 'No account found with this email address. Please check your email and try again.';
+        errorType = 'auth';
+        errorField = 'email';
+      } else if (statusCode === 400) {
+        errorMessage = 'Invalid email address. Please check your email and try again.';
+        errorType = 'auth';
+        errorField = 'email';
+      } else if (statusCode >= 500) {
+        errorMessage = 'Server error. Please try again later or contact support.';
+        errorType = 'server';
+      } else if (statusCode === 0 || !navigator.onLine) {
+        errorMessage = 'Network connection error. Please check your internet connection and try again.';
+        errorType = 'network';
+      }
+      // Fallback to error message
+      else if (err.message) {
+        errorMessage = err.message;
       }
 
       // Ensure we always have a meaningful error message
@@ -165,6 +163,7 @@ export default function ForgotPasswordPage() {
         toast.error(errorMessage, {
           duration: 5000,
           position: 'top-right',
+          description: 'Please try again',
         });
       }
     } finally {
