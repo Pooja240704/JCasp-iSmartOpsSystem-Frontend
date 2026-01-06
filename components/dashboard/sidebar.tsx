@@ -28,6 +28,7 @@ import {
   User as UserIcon,
   CheckSquare,
   ChevronRight,
+  Building,
 } from 'lucide-react';
 
 interface NavItem {
@@ -53,7 +54,7 @@ const adminNavItems: NavItem[] = [
     {
       title: 'Employees',
       href: '/admin/employees',
-      icon: Users,
+      icon: Building,
       roles: ['admin'],
     },
   {

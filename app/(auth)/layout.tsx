@@ -8,9 +8,9 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <body className="min-h-screen bg-[#F9FAF9] flex items-center justify-center">
+    <div className="min-h-screen bg-[#F9FAF9] flex items-center justify-center">
       {children}
-    </body>
+    </div>
   );
 }
 

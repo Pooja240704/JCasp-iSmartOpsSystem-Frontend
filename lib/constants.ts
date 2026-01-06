@@ -12,6 +12,9 @@ export const ROUTE_ACCESS: Record<string, UserRole[]> = {
   '/user': ['user', 'admin'], // Admin can also access user routes
   '/login': [],
   '/register': [],
+  '/forgot-password': [], // Public route for forgot password
+  '/set-password': [], // Public route for password setup
+  '/reset-password': [], // Public route for password reset
 };
 
 /**
@@ -25,5 +28,5 @@ export const DASHBOARD_ROUTES: Record<UserRole, string> = {
 /**
  * Public routes that don't require authentication
  */
-export const PUBLIC_ROUTES = ['/login', '/register', '/'];
+export const PUBLIC_ROUTES = ['/login', '/register', '/forgot-password', '/set-password', '/reset-password', '/'];
 

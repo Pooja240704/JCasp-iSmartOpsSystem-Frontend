@@ -49,11 +49,10 @@ export default function AdminDashboard() {
 
   return (
     <RoleGuard allowedRoles={['admin']}>
-      <div>
-        <h1 className="text-3xl font-bold mb-6">Admin Dashboard</h1>
-        <p className="text-gray-600 dark:text-gray-400 mb-8">
-          Welcome to the admin dashboard. Manage users, roles, and system settings.
-        </p>
+      <h1 className="text-3xl font-bold mb-6">Admin Dashboard</h1>
+      <p className="text-gray-600 dark:text-gray-400 mb-8">
+        Welcome to the admin dashboard. Manage users, roles, and system settings.
+      </p>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {dashboardCards.map((card) => {
             const Icon = card.icon;
@@ -74,7 +73,6 @@ export default function AdminDashboard() {
             );
           })}
         </div>
-      </div>
     </RoleGuard>
   );
 }
