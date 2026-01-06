@@ -20,6 +20,9 @@ export const API_ENDPOINTS = {
     me: 'auth/verify-token',
     refresh: 'auth/refresh',
     verifyToken: 'auth/verify-token',
+    setPassword: 'auth/set-password',
+    resetPasswordRequest: 'auth/reset-password-request',
+    resetPasswordConfirm: 'auth/reset-password-confirm',
   },
 
   // Employees
@@ -29,6 +32,8 @@ export const API_ENDPOINTS = {
     update: (id: string) => `employees/${id}`,
     delete: (id: string) => `employees/${id}`,
     getById: (id: string) => `employees/${id}`,
+    employmentStatuses: 'employment-statuses/',
+    reportTo: 'employees/report-to',
   },
 
   // Users
@@ -42,11 +47,47 @@ export const API_ENDPOINTS = {
 
   // Roles
   roles: {
-    list: 'roles',
+    list: 'roles/',
     create: 'roles',
     update: (id: string) => `roles/${id}`,
     delete: (id: string) => `roles/${id}`,
     getById: (id: string) => `roles/${id}`,
+  },
+
+  // Departments
+  departments: {
+    list: 'departments/',
+    create: 'departments',
+    update: (id: string) => `departments/${id}`,
+    delete: (id: string) => `departments/${id}`,
+    getById: (id: string) => `departments/${id}`,
+  },
+
+  // Genders
+  genders: {
+    list: 'genders/',
+    create: 'genders',
+    update: (id: string) => `genders/${id}`,
+    delete: (id: string) => `genders/${id}`,
+    getById: (id: string) => `genders/${id}`,
+  },
+
+  // Service Categories
+  serviceCategories: {
+    list: 'service-categories/',
+    create: 'service-categories',
+    update: (id: string) => `service-categories/${id}`,
+    delete: (id: string) => `service-categories/${id}`,
+    getById: (id: string) => `service-categories/${id}`,
+  },
+
+  // Performance Expertises
+  performanceExpertises: {
+    list: 'performance-expertises/',
+    create: 'performance-expertises',
+    update: (id: string) => `performance-expertises/${id}`,
+    delete: (id: string) => `performance-expertises/${id}`,
+    getById: (id: string) => `performance-expertises/${id}`,
   },
 
   // Analytics

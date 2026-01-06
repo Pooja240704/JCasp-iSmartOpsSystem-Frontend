@@ -12,6 +12,9 @@ export class ApiError extends Error {
   ) {
     super(message);
     this.name = 'ApiError';
+
+    // Ensure proper prototype chain
+    Object.setPrototypeOf(this, ApiError.prototype);
   }
 }
 
@@ -49,25 +52,34 @@ export class HttpClient {
    * Handle API response
    */
   private async handleResponse<T>(response: Response): Promise<ApiResponse<T>> {
+    // Handle 204 No Content responses (successful DELETE operations)
+    if (response.status === 204) {
+      return { success: true, data: null as T };
+    }
+
     const contentType = response.headers.get('content-type');
 
     if (contentType && contentType.includes('application/json')) {
       const data = await response.json();
 
       if (!response.ok) {
-        // Handle authentication errors
+        // Handle authentication errors - don't redirect on login page
         if (response.status === HTTP_STATUS.UNAUTHORIZED) {
           if (typeof window !== 'undefined') {
-            // Clear auth data and redirect to login
-            localStorage.removeItem('auth_token');
-            localStorage.removeItem('user');
-            window.location.href = '/login';
+            // Only redirect if we're not already on the login page
+            if (!window.location.pathname.includes('/login')) {
+              // Clear auth data and redirect to login
+              localStorage.removeItem('auth_token');
+              localStorage.removeItem('user');
+              window.location.href = '/login';
+            }
+            // If we're on login page, just throw the error (don't redirect)
           }
         }
 
         throw new ApiError(
           response.status,
-          data.message || data.error || 'An error occurred',
+          data.detail || data.message || data.error || 'An error occurred',
           data
         );
       }

@@ -6,12 +6,13 @@ import { httpClient } from './http-client';
 import { API_ENDPOINTS } from './api-config';
 
 export interface Role {
-  id: string;
-  name: string;
-  description?: string;
-  permissions: string[];
-  createdAt: string;
-  updatedAt: string;
+  i_role_id: string;
+  v_role_name: string;
+  v_role_code: string;
+  v_role_description?: string;
+  i_modify_by?: string | null;
+  d_modify_on?: string;
+  c_status_indi?: string | null;
 }
 
 export interface CreateRoleRequest extends Record<string, unknown> {
@@ -29,16 +30,23 @@ export class RolesService {
   /**
    * Get all roles
    */
-  async getRoles(): Promise<Role[]> {
+  async getRoles(params?: { skip?: number; limit?: number }): Promise<Role[]> {
     const response = await httpClient.get<Role[]>(
-      API_ENDPOINTS.roles.list
+      API_ENDPOINTS.roles.list,
+      params
     );
 
-    if (!response.success || !response.data) {
-      throw new Error(response.message || 'Failed to fetch roles');
+    // Handle raw array response (roles API returns array directly)
+    if (Array.isArray(response)) {
+      return response;
     }
 
-    return response.data;
+    // Fallback for standard wrapped response format
+    if (response.success && response.data) {
+      return response.data;
+    }
+
+    throw new Error('Failed to fetch roles');
   }
 
   /**

@@ -3,6 +3,8 @@ import { ColumnDef } from "@tanstack/react-table"
 import React from "react"
 import { Badge } from "@/components/ui/badge"
 import { Edit, Trash2 } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { employeesService } from "@/lib/services"
 
 export type Employee = {
   id: number
@@ -22,11 +24,11 @@ export type Employee = {
   action?: string
 }
 
-export const columns: ColumnDef<Employee>[] = [
-  {
-    accessorKey: "id",
-    header: "",
-  },
+interface ColumnsProps {
+  onDelete?: (employeeId: string) => void;
+}
+
+export const getColumns = ({ onDelete }: ColumnsProps = {}): ColumnDef<Employee>[] => [
   {
     accessorKey: "imageUniqueId",
     header: "Image",
@@ -35,16 +37,22 @@ export const columns: ColumnDef<Employee>[] = [
 
       return (
         <div className="flex items-center justify-center">
-          <img
-            src={imageUrl}
-            alt="Employee photo"
-            className="w-10 h-10 rounded-full object-cover "
-            onError={(e) => {
-              // Fallback to a default avatar if image fails to load
-              const target = e.target as HTMLImageElement
-              target.src = "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjQiIGN5PSIyNCIgcj0iMjQiIGZpbGw9IiNGM0Y0RjYiLz4KPHBhdGggZD0iTTI0IDI0QzI3LjMxMzcgMjQgMzAgMjAuNjEzNyAzMCAxN0MzMCAxMy4zODYgMjcuMzEzNyAxMCAyNCAxMEMyMC42ODYgMTAgMTggMTMuMzg2IDE4IDE3QzE4IDIwLjYxMzcgMjAuNjg2MyAyMyAyNCAyM1oiIGZpbGw9IiM5Q0E0QUYiLz4KPHBhdGggZD0iTTM1IDI5QzM1IDI2LjI0MTQgMzIuNzU4NiAyNCAzMCAyNEgyOEMyNS4yNDE0IDI0IDIzIDI2LjI0MTQgMjMgMjlWMzJIMzVWMjlaIiBmaWxsPSIjOUNBM0FGIi8+Cjwvc3ZnPgo="
-            }}
-          />
+          {imageUrl && imageUrl.trim() !== '' ? (
+            <img
+              src={imageUrl}
+              alt="Employee photo"
+              className="w-10 h-10 rounded-full object-cover "
+              onError={(e) => {
+                // Fallback to a default avatar if image fails to load
+                const target = e.target as HTMLImageElement
+                target.src = "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjQiIGN5PSIyNCIgcj0iMjQiIGZpbGw9IiNGM0Y0RjYiLz4KPHBhdGggZD0iTTI0IDI0QzI3LjMxMzcgMjQgMzAgMjAuNjEzNyAzMCAxN0MzMCAxMy4zODYgMjcuMzEzNyAxMCAyNCAxMEMyMC42ODYgMTAgMTggMTMuMzg2IDE4IDE3QzE4IDIwLjYxMzcgMjAuNjg2MyAyMyAyNCAyM1oiIGZpbGw9IiM5Q0E0QUYiLz4KPHBhdGggZD0iTTM1IDI5QzM1IDI2LjI0MTQgMzIuNzU4NiAyNCAzMCAyNEgyOEMyNS4yNDE0IDI0IDIzIDI2LjI0MTQgMjMgMjlWMzJIMzVWMjlaIiBmaWxsPSIjOUNBM0FGIi8+Cjwvc3ZnPgo="
+              }}
+            />
+          ) : (
+            <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
+              <span className="text-gray-500 text-xs">No Image</span>
+            </div>
+          )}
         </div>
       )
     },
@@ -76,6 +84,11 @@ export const columns: ColumnDef<Employee>[] = [
   {
     accessorKey: "dateOfJoining",
     header: "Date of Joining",
+    enableSorting: false,
+    cell: ({ getValue }) => {
+      const dateValue = getValue() as string;
+      return new Date(dateValue).toLocaleDateString();
+    },
   },
   {
     accessorKey: "role",
@@ -117,6 +130,7 @@ export const columns: ColumnDef<Employee>[] = [
     header: "Action",
     cell: ({ row }) => {
       const employee = row.original
+      const router = useRouter()
 
       return (
         <div className="flex items-center gap-2">
@@ -125,6 +139,7 @@ export const columns: ColumnDef<Employee>[] = [
             size="sm"
             className="h-7 w-7 p-0 border-[1px] border-black-500 rounded-md hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/20"
             onClick={() => {
+              router.push(`/admin/employees/updateemployee/${employee.uniqueId}`)
             }}
             title="Edit employee"
           >
@@ -136,8 +151,9 @@ export const columns: ColumnDef<Employee>[] = [
             size="sm"
             className="h-7 w-7 p-0 border-[1px] border-black-500 rounded-md hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20"
             onClick={() => {
-              // Handle delete action
-              // You can add your delete logic here
+              if (onDelete) {
+                onDelete(employee.uniqueId)
+              }
             }}
             title="Delete employee"
           >

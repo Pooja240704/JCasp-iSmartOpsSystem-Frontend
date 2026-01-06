@@ -194,6 +194,86 @@ export class AuthService {
 
     return response.data;
   }
+
+  /**
+   * Set password for new employee using token
+   */
+  async setPassword(token: string, password: string, confirmPassword: string): Promise<void> {
+    try {
+      const response = await httpClient.post(
+        API_ENDPOINTS.auth.setPassword,
+        {
+          token,
+          password,
+          confirm_password: confirmPassword,
+        }
+      );
+
+      // For set-password API, success is indicated by no exception being thrown
+      // The httpClient will throw an ApiError for non-2xx responses
+      // If we get here, the request was successful
+      return;
+    } catch (error) {
+      // Re-throw with a more user-friendly message
+      if (error instanceof Error) {
+        // If it's an ApiError, it will have the proper message from the API
+        throw error;
+      }
+      throw new Error('Failed to set password');
+    }
+  }
+
+  /**
+   * Request password reset
+   */
+  async resetPasswordRequest(email: string): Promise<void> {
+    try {
+      const response = await httpClient.post(
+        API_ENDPOINTS.auth.resetPasswordRequest,
+        { email }
+      );
+
+      // For reset-password-request API, success is indicated by no exception being thrown
+      // The httpClient will throw an ApiError for non-2xx responses
+      // If we get here, the request was successful
+      return;
+    } catch (error) {
+      // Re-throw with a more user-friendly message
+      if (error instanceof Error) {
+        // If it's an ApiError, it will have the proper message from the API
+        throw error;
+      }
+      throw new Error('Failed to request password reset');
+    }
+  }
+
+  /**
+   * Reset password using token
+   */
+  async resetPasswordConfirm(token: string, newPassword: string, confirmPassword: string): Promise<void> {
+    try {
+      const response = await httpClient.post(
+        API_ENDPOINTS.auth.resetPasswordConfirm,
+        {
+          token,
+          new_password: newPassword,
+          confirm_password: confirmPassword,
+        }
+      );
+
+      // For reset-password-confirm API, success is indicated by no exception being thrown
+      // The httpClient will throw an ApiError for non-2xx responses
+      // If we get here, the request was successful
+      return;
+    } catch (error) {
+      // Re-throw with a more user-friendly message
+      if (error instanceof Error) {
+        // If it's an ApiError, it will have the proper message from the API
+        throw error;
+      }
+      throw new Error('Failed to reset password');
+    }
+  }
 }
 
 // Export singleton instance

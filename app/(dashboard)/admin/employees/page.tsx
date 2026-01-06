@@ -4,33 +4,120 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { RoleGuard } from '@/components/dashboard/role-guard';
 import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Plus, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
-import { columns, Employee } from "./columns"
+import { getColumns, Employee } from "./columns"
 import { DataTable } from "./data-table"
 import employeesStub from "./empoloyeeStub.json"
+import { employeesService, transformApiEmployeesToTableFormat } from '@/lib/services/employees.service';
 
 export default function AdminEmployeesPage() {
   const router = useRouter();
   const [statusFilter, setStatusFilter] = useState('All');
   const [departmentFilter, setDepartmentFilter] = useState('All Departments');
   const [roleFilter, setRoleFilter] = useState('All Roles');
-  
+
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 15;
-  const totalEntries = 150; 
+  const [totalEntries, setTotalEntries] = useState(0);
   const totalPages = Math.ceil(totalEntries / itemsPerPage);
 
-  const data = employeesStub as Employee[];
+  const [data, setData] = useState<Employee[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  // Alert dialog state
+  const [alertDialogOpen, setAlertDialogOpen] = useState(false);
+  const [employeeToDelete, setEmployeeToDelete] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  // Fetch employees data
+  const fetchEmployees = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const skip = (currentPage - 1) * itemsPerPage;
+      const apiEmployees = await employeesService.getEmployees({
+        skip,
+        limit: itemsPerPage
+      });
+      const transformedData = transformApiEmployeesToTableFormat(apiEmployees);
+
+      // Sort by dateOfJoining in descending order (latest first)
+      const sortedData = transformedData.sort((a, b) => {
+        const dateA = new Date(a.dateOfJoining);
+        const dateB = new Date(b.dateOfJoining);
+        return dateB.getTime() - dateA.getTime(); // descending order
+      });
+
+      setData(sortedData);
+      setTotalEntries(apiEmployees.length); // For now, assuming all data is returned
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to fetch employees');
+      // Fallback to stub data on error
+      const sortedStubData = (employeesStub as Employee[]).sort((a, b) => {
+        const dateA = new Date(a.dateOfJoining);
+        const dateB = new Date(b.dateOfJoining);
+        return dateB.getTime() - dateA.getTime(); // descending order
+      });
+      setData(sortedStubData);
+      setTotalEntries(sortedStubData.length);
+    } finally {
+      setLoading(false);
+    }
+  }, [currentPage]);
+
+  useEffect(() => {
+    fetchEmployees();
+  }, [fetchEmployees]);
+
+  const handleDelete = (employeeUniqueId: string) => {
+    setEmployeeToDelete(employeeUniqueId);
+    setDeleteError(null); // Reset error state
+    setAlertDialogOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!employeeToDelete) return;
+
+    try {
+      setDeletingId(employeeToDelete);
+      setDeleteError(null); // Clear any previous errors
+      await employeesService.deleteEmployee(employeeToDelete);
+      // Refresh the data
+      await fetchEmployees();
+      toast.success('Employee deleted successfully');
+      setAlertDialogOpen(false);
+      setEmployeeToDelete(null);
+    } catch (error) {
+      console.error('Failed to delete employee:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Failed to delete employee. Please try again.';
+      setDeleteError(errorMessage);
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   const startEntry = (currentPage - 1) * itemsPerPage + 1;
   const endEntry = Math.min(currentPage * itemsPerPage, totalEntries);
@@ -119,7 +206,17 @@ export default function AdminEmployeesPage() {
 
         <div className=" rounded-md shadow-md overflow-auto h-[calc(100vh-250px)] custom-scrollbar">
             <div className="bg-white rounded-md min-w-max">
-              <DataTable columns={columns} data={data} />
+              {loading ? (
+                <div className="flex items-center justify-center h-64">
+                  <div className="text-gray-500">Loading employees...</div>
+                </div>
+              ) : error ? (
+                <div className="flex items-center justify-center h-64">
+                  <div className="text-red-500">Error: {error}</div>
+                </div>
+              ) : (
+                <DataTable columns={getColumns({ onDelete: handleDelete })} data={data} />
+              )}
             </div>
         </div>
 
@@ -157,6 +254,46 @@ export default function AdminEmployeesPage() {
             </Button>
           </div>
         </div>
+
+        <AlertDialog open={alertDialogOpen} onOpenChange={setAlertDialogOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                {deleteError ? "Delete Failed" : "Are you absolutely sure?"}
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                {deleteError ? (
+                  <div className="text-red-600">
+                    {deleteError}
+                  </div>
+                ) : (
+                  <>
+                    This action cannot be undone. This will permanently delete the employee
+                    and remove all associated data from our servers.
+                  </>
+                )}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel onClick={() => {
+                setAlertDialogOpen(false);
+                setEmployeeToDelete(null);
+                setDeleteError(null);
+              }}>
+                {deleteError ? "Close" : "Cancel"}
+              </AlertDialogCancel>
+              {!deleteError && (
+                <AlertDialogAction
+                  onClick={confirmDelete}
+                  disabled={deletingId === employeeToDelete}
+                  className="bg-red-600 hover:bg-red-700"
+                >
+                  {deletingId === employeeToDelete ? "Deleting..." : "Delete"}
+                </AlertDialogAction>
+              )}
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </RoleGuard>
   );
