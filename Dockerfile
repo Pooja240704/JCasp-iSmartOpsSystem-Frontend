@@ -1,5 +1,5 @@
-# Use the official Node.js 20 Alpine image as the base
-FROM node:20-alpine AS base
+# Use the official Node.js 22.16 Alpine image as the base
+FROM node:22.16-alpine AS base
 
 # Install dependencies only when needed
 FROM base AS deps
@@ -35,7 +35,7 @@ RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
 # Copy the public folder
-COPY --from=builder /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 
 # Set the correct permission for prerender cache
 RUN mkdir .next
