@@ -27,7 +27,7 @@ export const API_ENDPOINTS = {
 
   // Employees
   employees: {
-    list: 'employees',
+    list: 'employees/',
     create: 'employees',
     update: (id: string) => `employees/${id}`,
     delete: (id: string) => `employees/${id}`,
@@ -38,7 +38,7 @@ export const API_ENDPOINTS = {
 
   // Users
   users: {
-    list: 'users',
+    list: 'users/',
     create: 'users',
     update: (id: string) => `users/${id}`,
     delete: (id: string) => `users/${id}`,
