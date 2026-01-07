@@ -100,7 +100,10 @@ export class HttpClient {
    * Build URL with query parameters
    */
   private buildUrl(endpoint: string, params?: Record<string, unknown>): string {
-    const url = new URL(endpoint, this.baseURL);
+    // Remove trailing slash from baseURL and leading slash from endpoint to avoid double slashes
+    const base = this.baseURL.endsWith('/') ? this.baseURL.slice(0, -1) : this.baseURL;
+    const path = endpoint.startsWith('/') ? endpoint.slice(1) : endpoint;
+    const url = new URL(path, base + '/');
 
     if (params) {
       Object.entries(params).forEach(([key, value]) => {
@@ -137,6 +140,7 @@ export class HttpClient {
         headers,
         body: data ? JSON.stringify(data) : undefined,
         signal: controller.signal,
+        redirect: 'follow', // Explicitly follow redirects
       });
 
       clearTimeout(timeoutId);
