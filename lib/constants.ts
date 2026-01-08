@@ -28,5 +28,5 @@ export const DASHBOARD_ROUTES: Record<UserRole, string> = {
 /**
  * Public routes that don't require authentication
  */
-export const PUBLIC_ROUTES = ['/login', '/register', '/forgot-password', '/set-password', '/reset-password', '/'];
+export const PUBLIC_ROUTES = ['/login', '/register', '/forgot-password', '/set-password', '/reset-password', '/', '/terms', '/privacy'];
 

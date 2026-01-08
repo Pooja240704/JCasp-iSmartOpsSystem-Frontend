@@ -4,7 +4,7 @@
 
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { RoleGuard } from '@/components/dashboard/role-guard';
 import { Button } from '@/components/ui/button';
@@ -33,6 +33,7 @@ import { employeesService, transformApiEmployeesToTableFormat } from '@/lib/serv
 
 export default function AdminEmployeesPage() {
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
   const [statusFilter, setStatusFilter] = useState('All');
   const [departmentFilter, setDepartmentFilter] = useState('All Departments');
   const [roleFilter, setRoleFilter] = useState('All Roles');
@@ -91,6 +92,18 @@ export default function AdminEmployeesPage() {
   useEffect(() => {
     fetchEmployees();
   }, [fetchEmployees]);
+
+  // Prefetch the add employee route on mount for instant navigation
+  useEffect(() => {
+    router.prefetch('/admin/employees/addemployee');
+  }, [router]);
+
+  // Optimized navigation handler with transition
+  const handleAddEmployee = () => {
+    startTransition(() => {
+      router.push('/admin/employees/addemployee');
+    });
+  };
 
   const handleDelete = (employeeUniqueId: string) => {
     setEmployeeToDelete(employeeUniqueId);
@@ -196,10 +209,12 @@ export default function AdminEmployeesPage() {
           <div>
             <Button 
               className="bg-[#2563EB] text-base text-white hover:bg-[#2563EB]/90 rounded-[8px] py-[7px] px-[15px]"
-              onClick={() => router.push('/admin/employees/addemployee')}
+              onClick={handleAddEmployee}
+              onMouseEnter={() => router.prefetch('/admin/employees/addemployee')}
+              disabled={isPending}
             >
               <Plus className="w-4 h-4" />
-              Add Employee
+              {isPending ? 'Loading...' : 'Add Employee'}
             </Button>
           </div>
         </div>

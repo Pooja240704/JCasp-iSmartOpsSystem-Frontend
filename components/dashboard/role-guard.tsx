@@ -1,5 +1,6 @@
 /**
  * Role Guard Component - Protects content based on user role
+ * OPTIMIZED: Non-blocking - uses cookie role immediately for instant response
  * 
  * Note: Permission checking will be handled by the backend in the future
  */
@@ -40,8 +41,10 @@ export function RoleGuard({
     }
   }, [hasAccess, redirectTo, router, isLoading, role]);
 
-  // Show loading state while auth is being checked
-  if (isLoading || !role) {
+  // Only show loading if we truly don't have a role AND we're still loading
+  // Since useAuth now reads cookie immediately, this should rarely show
+  // This gives instant response like Vite
+  if (isLoading && !role) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-50">
         <div className="text-center">
@@ -68,6 +71,7 @@ export function RoleGuard({
     );
   }
 
+  // Render immediately if we have role (instant response)
   return <>{children}</>;
 }
 

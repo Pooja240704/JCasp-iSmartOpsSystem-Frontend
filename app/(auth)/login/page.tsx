@@ -307,7 +307,6 @@ function LoginForm() {
                       href="/terms"
                       className="font-medium hover:underline"
                       style={{ color: '#2563EB' }}
-                      target="_blank"
                     >
                       Terms of Service
                     </Link>
@@ -316,7 +315,6 @@ function LoginForm() {
                       href="/privacy"
                       className="font-medium hover:underline"
                       style={{ color: '#2563EB' }}
-                      target="_blank"
                     >
                       Global Privacy Statement
                     </Link>
