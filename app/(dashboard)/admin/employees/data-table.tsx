@@ -39,6 +39,7 @@ export function DataTable<TData, TValue>({
     state: {
       sorting,
     },
+    getRowId: (row, index) => `${(row as any).i_gender_id}-${index}`,
   })
 
   return (

@@ -5,7 +5,7 @@
 'use client';
 
 import { RoleGuard } from '@/components/dashboard/role-guard';
-import { Users, Shield, BarChart3, Settings } from 'lucide-react';
+import { Users, Shield, BarChart3, Settings,Mars } from 'lucide-react';
 import Link from 'next/link';
 
 export default function AdminDashboard() {
@@ -44,6 +44,13 @@ export default function AdminDashboard() {
       href: '/admin/settings',
       icon: Settings,
       color: 'bg-orange-500',
+    },
+    {
+      title: 'Gender',
+      description : 'Manage Gender',
+      href: '/admin/genders',
+      icon: Mars,
+      color: 'bg-green-500',
     },
   ];
 
